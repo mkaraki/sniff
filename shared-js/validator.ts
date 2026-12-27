@@ -114,6 +114,19 @@ const isIp = (target: string|null|undefined) => {
   return false;
 };
 
+const checkTldIsNotAllNumber = (target: string) => {
+  // Check last section (TLD) is not all number
+  let tld = '';
+  if (target.endsWith('.')) {
+    tld = target.substring(0, target.length - 1);
+  }
+  tld = tld.split('.').pop() as string;
+  if (/^\d+$/.test(tld)) {
+    return false;
+  }
+
+  return true;
+}
 
 const isDomain = (target: string|null|undefined) => {
   if (target === null || target === undefined)
@@ -121,11 +134,17 @@ const isDomain = (target: string|null|undefined) => {
 
   const pattern = /^[0-9a-zA-Z_\-.]+\.[0-9a-zA-Z_\-]{2,}\.?$/
   if (pattern.test(target)) {
+    if (!checkTldIsNotAllNumber(target))
+      return false;
+
     return true;
   }
 
   // Has valid TLD
   if (psl.isValid(target)) {
+    if (!checkTldIsNotAllNumber(target))
+      return false;
+
     return true;
   }
 

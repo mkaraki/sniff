@@ -1,0 +1,3 @@
+{
+  "workspaces": ["browser", "shared-js", "console"]
+}

@@ -6,7 +6,6 @@
     <h1>Sniff Tools</h1>
     <ul>
       <li><NuxtLink to="/domain-ip">Domain/IP Info</NuxtLink></li>
-      <li><NuxtLink to="/mail">Mail interest parser</NuxtLink></li>
     </ul>
   </div>
 </template>

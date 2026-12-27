@@ -1,7 +1,9 @@
-import {isDomain} from "../validator.ts";
+import {isDomain, isIp} from "../validator.ts";
 import {normalizeDomain} from "../normalize.ts";
 import {dnsIgnore} from "../vendor-ignore.ts";
 import {Sniffer} from '../sniffer.ts';
+import type {SniffConfig} from "../sniff-config.ts";
+import {sleep} from "../utils.ts";
 
 const parseRdapObject = (sniffer: Sniffer, firstRdapResultJson: any): Array<string> => {
     const found: Array<string> = [];
@@ -17,7 +19,15 @@ const parseRdapObject = (sniffer: Sniffer, firstRdapResultJson: any): Array<stri
     if (typeof firstRdapResultJson['nameservers'] !== 'undefined') {
         sniffer.println('- Nameservers:');
         firstRdapResultJson['nameservers'].forEach((v: any) => {
-            sniffer.print(`   - ${v['ldhName']}`);
+            const entry = v['ldhName'];
+            sniffer.print('   - ');
+            if (isDomain(entry)) {
+                sniffer.printDomain(entry);
+            } else if (isIp(entry)) {
+                sniffer.printIp(entry);
+            } else {
+                sniffer.print(entry);
+            }
             if (v['objectClassName'] === 'nameserver') {
                 sniffer.println();
             } else {

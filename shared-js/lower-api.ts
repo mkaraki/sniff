@@ -15,10 +15,21 @@ interface TextOutputStream {
   println: (value?: string | undefined) => void;
 }
 
+interface StandardTextOutputStream extends TextOutputStream {
+  print_ip: (value: string) => void;
+  print_domain: (value: string) => void;
+}
+
+type SetProgressFn = (
+  progress: null|number|true,
+  type: null|'default'|'warning'|'error',
+) => void;
+
 interface LowerApi {
   dig: (type: string, name: string) => Promise<DigAnswer>;
-  stdout: TextOutputStream;
+  stdout: StandardTextOutputStream;
   stderr: TextOutputStream;
+  setProgress: SetProgressFn;
 }
 
 export {

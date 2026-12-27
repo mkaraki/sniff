@@ -1,16 +1,21 @@
 <script setup lang="ts">
 const logElement = useTemplateRef('log-res');
-const downloadableElement = useTemplateRef('downloadable-list');
+const progressElement = useTemplateRef('progress-elem');
 
 const clearResults = () => {
   if (logElement.value) logElement.value.innerText = '';
-  if (downloadableElement.value) downloadableElement.value.innerHTML = '';
+}
+
+const putStartedText = () => {
+  if (logElement.value) logElement.value.innerText = "Started\n\n";
+  console.debug('Write started text to log');
 }
 
 defineExpose({
   logElement,
-  downloadableElement,
+  progressElement,
   clearResults,
+  putStartedText,
 });
 </script>
 
@@ -18,12 +23,8 @@ defineExpose({
   <section>
     <h2>Result</h2>
     <pre><code id="res" ref="log-res"></code></pre>
-    <section>
-      <h3>Downloadable report</h3>
-      <ul id="downloadable-list" ref="downloadable-list"></ul>
-    </section>
+    <progress max="100" ref="progress-elem" style="display: none;"></progress>
   </section>
-
 </template>
 
 <style>

@@ -1,4 +1,5 @@
 import {isDomain, isIp} from "../validator.ts";
+import type {Sniffer} from "../sniffer.ts";
 
 const parseCtData = (sniffer: Sniffer, ctData: Array<Array<any>>): Array<string> => {
     const csRes = [];
@@ -7,9 +8,26 @@ const parseCtData = (sniffer: Sniffer, ctData: Array<Array<any>>): Array<string>
         sniffer.println(`- CERT: ${v['cert_sha256']} (not_before: ${v['not_before']}, not_after: ${v['not_after']})`);
         v['dns_names'].forEach((d: string) => {
             d = d.trim();
-            if (!d.startsWith('*.') && (isDomain(d) || isIp(d)))
+            if (!d.startsWith('*.') && (isDomain(d) || isIp(d))) {
+                sniffer.print(' - ');
+                if (isDomain(d)) {
+                    sniffer.printDomain(d);
+                } else if (isIp(d)) {
+                    sniffer.printIp(d);
+                } else if (d.startsWith('*.')) {
+                    sniffer.print('*.');
+                    const domainPart = d.substring(2);
+                    if (isDomain(domainPart)) {
+                        sniffer.printDomain(domainPart);
+                    } else {
+                        sniffer.print(domainPart);
+                    }
+                }
                 csRes.push(d);
-            sniffer.println(` - ${d}`);
+                sniffer.println();
+            } else {
+                sniffer.println(` - ${d}`);
+            }
         });
     })
     sniffer.println('EOF')
@@ -17,7 +35,7 @@ const parseCtData = (sniffer: Sniffer, ctData: Array<Array<any>>): Array<string>
     return csRes;
 }
 
-const queryCtData = async (sniffer: Sniffer, target: string): Promise<Array<String>> => {
+const queryCtData = async (sniffer: Sniffer, target: string): Promise<Array<string>> => {
     let resData = []
     sniffer.println(`# curl https://api.certspotter.com/v1/issuances?domain=${target}&include_subdomains=true # <- Certificate Transparency`)
     let ctRaw = undefined;
